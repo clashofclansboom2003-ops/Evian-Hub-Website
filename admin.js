@@ -438,6 +438,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("set-name").value = s.site_name || "";
     document.getElementById("set-discord").value = s.discord_invite_url || "";
     document.getElementById("set-tagline").value = s.site_tagline || "";
+    document.getElementById("set-lv-url").value = s.linkvertise_url || "";
     document.getElementById("set-key-hours").value = s.default_key_hours || "24";
     document.getElementById("set-maint-msg").value = s.maintenance_message || "";
     document.getElementById("set-allow-reg").checked = s.allow_registration === "true";
@@ -455,6 +456,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           site_name: document.getElementById("set-name").value,
           discord_invite_url: document.getElementById("set-discord").value,
           site_tagline: document.getElementById("set-tagline").value,
+          linkvertise_url: document.getElementById("set-lv-url").value,
           default_key_hours: document.getElementById("set-key-hours").value,
           maintenance_message: document.getElementById("set-maint-msg").value,
           allow_registration: String(document.getElementById("set-allow-reg").checked),

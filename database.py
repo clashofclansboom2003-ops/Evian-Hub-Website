@@ -338,6 +338,7 @@ def init_db() -> None:
             "default_key_hours": "24",
             "discord_invite_url": "https://discord.gg/7HKdZunjSP",
             "script_service_enabled": "true",
+            "linkvertise_url": "",
         }
         for k, v in default_settings.items():
             conn.execute(

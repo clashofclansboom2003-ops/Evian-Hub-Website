@@ -232,6 +232,7 @@ def get_user_dashboard_overview(session: Dict[str, Any] = Depends(require_user))
         "recent_validations": recent_validations,
         "tickets": {"open": open_tickets, "total": total_tickets},
         "allow_self_key_gen": settings.get("allow_self_key_gen", "true").lower() == "true",
+        "linkvertise_url": settings.get("linkvertise_url", ""),
     }
 
 

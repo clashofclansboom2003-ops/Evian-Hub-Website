@@ -72,6 +72,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     document.getElementById("ov-script-ver").textContent = ov.current_release ? `v${ov.current_release.version}` : "Unreleased";
     document.getElementById("ov-tickets").textContent = String(ov.tickets.open);
+    const lvBtn = document.getElementById("lv-key-btn");
+    const genBtn = document.getElementById("gen-key-btn");
+    if (lvBtn && ov.linkvertise_url) {
+      lvBtn.href = ov.linkvertise_url;
+      lvBtn.style.display = "inline-flex";
+    }
+    if (genBtn && !ov.allow_self_key_gen) {
+      genBtn.style.display = "none";
+    }
 
     const annEl = document.getElementById("ov-announcements");
     annEl.innerHTML = ov.announcements.length
@@ -345,4 +354,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   await Promise.all([refreshOverview(), refreshKeys(), refreshTickets(), refreshSessions()]);
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const lvHash = urlParams.get("hash");
+  if (lvHash) {
+    switchTab("keys");
+    try {
+      const res = await api("/api/keys/linkvertise/claim", {
+        method: "POST",
+        body: JSON.stringify({ hash: lvHash }),
+      });
+      showKeyReveal(res.key);
+      showToast(res.message);
+      window.history.replaceState({}, "", "/dashboard");
+      await Promise.all([refreshKeys(), refreshOverview()]);
+    } catch (err) {
+      showToast(err.message, true);
+      window.history.replaceState({}, "", "/dashboard");
+    }
+  }
 });

@@ -832,6 +832,7 @@ def admin_update_settings(
         "default_key_hours",
         "discord_invite_url",
         "script_service_enabled",
+        "linkvertise_url",
     }
     now = utc_now_iso()
     updated = []

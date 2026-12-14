@@ -1,9 +1,12 @@
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
+from config import LINKVERTISE_ANTI_BYPASS_TOKEN
 from database import db_session, utc_now_iso
 from security import (
     enforce_rate_limit,
@@ -32,8 +35,32 @@ def refresh_expired_keys(conn: Any) -> None:
     )
 
 
+def verify_linkvertise_hash(lv_hash: str) -> bool:
+    if not LINKVERTISE_ANTI_BYPASS_TOKEN:
+        return False
+    clean_hash = lv_hash.strip()
+    if len(clean_hash) < 16 or len(clean_hash) > 128:
+        return False
+    query = urllib.parse.urlencode({
+        "token": LINKVERTISE_ANTI_BYPASS_TOKEN,
+        "hash": clean_hash,
+    })
+    url = f"https://publisher.linkvertise.com/api/v1/anti_bypassing?{query}"
+    req = urllib.request.Request(url, data=b"", method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            body = resp.read().decode("utf-8", errors="ignore").strip().upper()
+            return body == "TRUE"
+    except Exception:
+        return False
+
+
 class RedeemKeyInput(BaseModel):
     key: str = Field(..., min_length=8, max_length=64)
+
+
+class LinkvertiseClaimInput(BaseModel):
+    hash: str = Field(..., min_length=16, max_length=128)
 
 
 class ValidateKeyInput(BaseModel):
@@ -75,6 +102,79 @@ def get_my_keys(session: Dict[str, Any] = Depends(require_user)) -> Dict[str, An
     }
 
 
+@router.post("/api/keys/linkvertise/claim", status_code=status.HTTP_201_CREATED)
+def claim_linkvertise_key(
+    payload: LinkvertiseClaimInput,
+    session: Dict[str, Any] = Depends(require_csrf),
+) -> Dict[str, Any]:
+    enforce_rate_limit(f"lv_claim:{session['user_id']}", max_requests=8, window_seconds=300)
+
+    if not LINKVERTISE_ANTI_BYPASS_TOKEN:
+        raise HTTPException(
+            status_code=503,
+            detail="Linkvertise Anti-Bypass token is not configured on the server yet.",
+        )
+
+    if not verify_linkvertise_hash(payload.hash):
+        raise HTTPException(
+            status_code=403,
+            detail="Linkvertise verification failed or expired (hash is only valid for 10 seconds). Please complete the checkpoint again.",
+        )
+
+    with db_session() as conn:
+        refresh_expired_keys(conn)
+        hours_row = conn.execute(
+            "SELECT value FROM site_settings WHERE key = 'default_key_hours'"
+        ).fetchone()
+        hours = int(hours_row["value"]) if hours_row and hours_row["value"].isdigit() else 24
+
+        now = utc_now_iso()
+        # Revoke any previous active self-generated/Linkvertise key so user cleanly gets a fresh one
+        conn.execute(
+            "UPDATE script_keys SET status = 'revoked', revoked_at = ?, revoked_reason = 'Replaced by new Linkvertise key' WHERE user_id = ? AND status = 'active'",
+            (now, session["user_id"]),
+        )
+
+        raw_key = generate_script_key()
+        expires_at = future_iso(hours * 3600)
+        cur = conn.execute(
+            """
+            INSERT INTO script_keys (
+                key_hash, key_prefix, key_display, user_id, created_by,
+                key_type, status, is_account_bound, max_activations, activation_count,
+                max_devices, note, expires_at, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, 'temporary', 'active', 1, 5, 0, 1, 'Linkvertise checkpoint key', ?, ?)
+            """,
+            (
+                hash_script_key(raw_key),
+                raw_key[:10],
+                mask_key(raw_key),
+                session["user_id"],
+                session["user_id"],
+                expires_at,
+                now,
+            ),
+        )
+        key_id = cur.lastrowid
+
+    return {
+        "message": "Linkvertise checkpoint verified! Your key is ready.",
+        "key": raw_key,
+        "key_record": {
+            "id": key_id,
+            "key_prefix": raw_key[:10],
+            "key_display": mask_key(raw_key),
+            "key_type": "temporary",
+            "status": "active",
+            "max_activations": 5,
+            "activation_count": 0,
+            "expires_at": expires_at,
+            "created_at": now,
+        },
+    }
+
+
 @router.post("/api/keys/generate", status_code=status.HTTP_201_CREATED)
 def generate_user_key(
     request: Request,
@@ -90,7 +190,7 @@ def generate_user_key(
         if allow_gen and allow_gen["value"].lower() != "true":
             raise HTTPException(
                 status_code=403,
-                detail="Self-service key generation is currently disabled by an administrator.",
+                detail="Direct key generation is disabled. Please complete the Linkvertise checkpoint to obtain a key.",
             )
 
         active_count = conn.execute(
@@ -158,6 +258,15 @@ def regenerate_user_key(
 
     with db_session() as conn:
         refresh_expired_keys(conn)
+        allow_gen = conn.execute(
+            "SELECT value FROM site_settings WHERE key = 'allow_self_key_gen'"
+        ).fetchone()
+        if allow_gen and allow_gen["value"].lower() != "true":
+            raise HTTPException(
+                status_code=403,
+                detail="Direct key regeneration is disabled when Linkvertise checkpoints are required.",
+            )
+
         old_key = conn.execute(
             "SELECT * FROM script_keys WHERE id = ? AND user_id = ?",
             (key_id, session["user_id"]),
@@ -256,7 +365,7 @@ def redeem_key(
 @router.post("/api/v1/keys/validate")
 def validate_key_api(payload: ValidateKeyInput, request: Request) -> Dict[str, Any]:
     """
-    Public Key Validation API for future Roblox Evian Hub script integration.
+    Public Key Validation API for Evian Hub Roblox script integration.
     Rate-limited, non-invasive, and strictly read/validate only.
     """
     ip = get_client_ip(request)

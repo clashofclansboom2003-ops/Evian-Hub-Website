@@ -2,7 +2,7 @@ import os
 import secrets
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("EVIAN_DATA_DIR", str(BASE_DIR / "data")))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -46,3 +46,6 @@ APP_BASE_URL = os.environ.get("APP_BASE_URL", "http://127.0.0.1:8000")
 
 # Admin bootstrap secret (optional; used for initial admin promotion CLI/endpoint)
 ADMIN_BOOTSTRAP_TOKEN = os.environ.get("EVIAN_ADMIN_BOOTSTRAP_TOKEN", "")
+
+# Optional Linkvertise Anti-Bypass token (set in Render Environment Variables)
+LINKVERTISE_ANTI_BYPASS_TOKEN = os.environ.get("LINKVERTISE_ANTI_BYPASS_TOKEN", "")

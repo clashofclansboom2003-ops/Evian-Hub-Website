@@ -284,5 +284,40 @@ class TestEvianHubPlatform(unittest.TestCase):
         self.assertIn("TICKET_UPDATED", actions)
 
 
+
+    def test_07_linkvertise_anti_bypass_claim(self) -> None:
+        from unittest.mock import patch
+        import routes_keys
+
+        c = TestClient(app)
+        login = c.post(
+            "/api/auth/login",
+            json={"identifier": "lumber_player", "password": "NewPlayerPassword123!"},
+        )
+        self.assertEqual(login.status_code, 200)
+        headers = {"X-CSRF-Token": login.json()["csrf_token"]}
+
+        # Unconfigured token returns 503
+        no_tok = c.post("/api/keys/linkvertise/claim", headers=headers, json={"hash": "a" * 64})
+        self.assertEqual(no_tok.status_code, 503)
+
+        # Configured token with invalid hash returns 403
+        with patch.object(routes_keys, "LINKVERTISE_ANTI_BYPASS_TOKEN", "lv_secret_token"), \
+             patch.object(routes_keys, "verify_linkvertise_hash", return_value=False):
+            bad_hash = c.post("/api/keys/linkvertise/claim", headers=headers, json={"hash": "b" * 64})
+            self.assertEqual(bad_hash.status_code, 403)
+
+        # Configured token with valid hash issues a key (201)
+        with patch.object(routes_keys, "LINKVERTISE_ANTI_BYPASS_TOKEN", "lv_secret_token"), \
+             patch.object(routes_keys, "verify_linkvertise_hash", return_value=True):
+            good_hash = c.post("/api/keys/linkvertise/claim", headers=headers, json={"hash": "c" * 64})
+            self.assertEqual(good_hash.status_code, 201)
+            issued_key = good_hash.json()["key"]
+            self.assertTrue(issued_key.startswith("EVIAN-"))
+
+            val = c.post("/api/v1/keys/validate", json={"key": issued_key})
+            self.assertTrue(val.json()["valid"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
