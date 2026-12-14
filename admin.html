@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Admin Control Centre — EVIAN HUB</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand">
+        <span data-evian-logo></span>
+        <span>EVIAN HUB <span class="badge" style="margin-left:6px;">ADMIN</span></span>
+      </a>
+      <div class="nav-actions">
+        <a href="/dashboard" class="btn btn-secondary btn-sm">User Dashboard</a>
+        <a href="/" class="btn btn-secondary btn-sm">Public Site</a>
+        <button class="btn btn-secondary btn-sm" id="admin-logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-shell">
+    <aside class="sidebar" aria-label="Admin sections">
+      <button class="tab-btn active" data-tab="overview">Overview &amp; Analytics</button>
+      <button class="tab-btn" data-tab="users">Users</button>
+      <button class="tab-btn" data-tab="keys">Key Management</button>
+      <button class="tab-btn" data-tab="scripts">Script Releases</button>
+      <button class="tab-btn" data-tab="cms">Website Content</button>
+      <button class="tab-btn" data-tab="tickets">Support Tickets</button>
+      <button class="tab-btn" data-tab="logs">Audit Logs</button>
+      <button class="tab-btn" data-tab="settings">Site Settings</button>
+    </aside>
+
+    <section style="min-width:0;">
+      <!-- Overview -->
+      <div id="tab-overview" class="tab-panel">
+        <div class="grid-4" id="admin-kpi-grid" style="margin-bottom:18px;"></div>
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <h2 style="margin:0 0 12px; font-size:17px;">Registrations &amp; Validations</h2>
+            <div id="admin-charts-area"></div>
+          </div>
+          <div class="card">
+            <h2 style="margin:0 0 12px; font-size:17px;">Recent Admin Activity</h2>
+            <div id="admin-recent-activity" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users -->
+      <div id="tab-users" class="tab-panel" style="display:none;">
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <input class="form-control" id="u-search" placeholder="Search username or email..." style="flex:1; min-width:180px;" />
+            <select class="form-control" id="u-status" style="width:150px;">
+              <option value="">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+              <option value="banned">Banned</option>
+            </select>
+            <button class="btn btn-secondary" id="u-filter-btn">Search</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Joined</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keys -->
+      <div id="tab-keys" class="tab-panel" style="display:none;">
+        <div class="card" style="margin-bottom:18px;">
+          <h2 style="margin:0 0 14px; font-size:18px;">Generate Keys (Single or Bulk)</h2>
+          <form id="admin-gen-keys-form">
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="ak-count">Quantity (1-100)</label>
+                <input class="form-control" id="ak-count" type="number" min="1" max="100" value="1" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ak-type">Key Type</label>
+                <select class="form-control" id="ak-type">
+                  <option value="temporary">Temporary</option>
+                  <option value="permanent">Permanent</option>
+                  <option value="single_use">Single-Use</option>
+                  <option value="reusable">Reusable</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ak-hours">Expires In (Hours)</label>
+                <input class="form-control" id="ak-hours" type="number" min="1" value="24" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="ak-max-act">Max Activations (0 = unlimited)</label>
+                <input class="form-control" id="ak-max-act" type="number" min="0" value="5" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ak-assign">Assign Username (Optional)</label>
+                <input class="form-control" id="ak-assign" placeholder="Leave blank for unassigned" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ak-note">Note</label>
+                <input class="form-control" id="ak-note" placeholder="e.g. Community drop" />
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Generate Keys</button>
+          </form>
+          <div id="admin-gen-output" style="display:none; margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <input class="form-control" id="k-search" placeholder="Search prefix, username, or note..." style="flex:1; min-width:180px;" />
+            <select class="form-control" id="k-status" style="width:150px;">
+              <option value="">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="expired">Expired</option>
+              <option value="revoked">Revoked</option>
+              <option value="depleted">Depleted</option>
+            </select>
+            <button class="btn btn-secondary" id="k-filter-btn">Filter</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Owner</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Uses</th>
+                  <th>Expires</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-keys-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scripts -->
+      <div id="tab-scripts" class="tab-panel" style="display:none;">
+        <div class="card" style="margin-bottom:18px;">
+          <h2 style="margin:0 0 14px; font-size:18px;">Publish Script Release</h2>
+          <form id="admin-script-form">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="sc-ver">Version (e.g. 2.1.0)</label>
+                <input class="form-control" id="sc-ver" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="sc-title">Release Title</label>
+                <input class="form-control" id="sc-title" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sc-notes">Release Notes</label>
+              <textarea class="form-control" id="sc-notes"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sc-loader">Access / Loader Instructions</label>
+              <textarea class="form-control mono" id="sc-loader"></textarea>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+              <input type="checkbox" id="sc-current" checked /> <span>Set as current active version (preserves previous releases)</span>
+            </label>
+            <button class="btn btn-primary" type="submit">Publish Release</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 12px; font-size:18px;">All Releases</h2>
+          <div id="admin-scripts-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Website Content (CMS) -->
+      <div id="tab-cms" class="tab-panel" style="display:none;">
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <h2 style="margin:0 0 12px; font-size:17px;">Publish Announcement</h2>
+            <form id="cms-ann-form">
+              <div class="form-group"><input class="form-control" id="ann-title" placeholder="Title" required /></div>
+              <div class="form-group"><textarea class="form-control" id="ann-body" placeholder="Announcement message..." required></textarea></div>
+              <div class="form-group">
+                <select class="form-control" id="ann-sev">
+                  <option value="info">Info</option>
+                  <option value="update">Update</option>
+                  <option value="warning">Warning</option>
+                  <option value="maintenance">Maintenance</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-sm" type="submit">Publish</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 12px; font-size:17px;">Add Confirmed Feature</h2>
+            <form id="cms-feat-form">
+              <div class="form-group"><input class="form-control" id="feat-cat" placeholder="Category (e.g. Lumber Tycoon 2)" required /></div>
+              <div class="form-group"><input class="form-control" id="feat-title" placeholder="Feature Title" required /></div>
+              <div class="form-group"><textarea class="form-control" id="feat-desc" placeholder="Confirmed description..." required></textarea></div>
+              <button class="btn btn-primary btn-sm" type="submit">Add Feature</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <h2 style="margin:0 0 12px; font-size:17px;">Publish Changelog Entry</h2>
+            <form id="cms-cl-form">
+              <div class="grid-2">
+                <div class="form-group"><input class="form-control" id="cl-ver" placeholder="Version (e.g. 2.1.0)" required /></div>
+                <div class="form-group"><input class="form-control" id="cl-date" type="date" required /></div>
+              </div>
+              <div class="form-group"><input class="form-control" id="cl-title" placeholder="Update Title" required /></div>
+              <div class="form-group"><textarea class="form-control" id="cl-new" placeholder="New features (one per line)"></textarea></div>
+              <div class="form-group"><textarea class="form-control" id="cl-imp" placeholder="Improvements (one per line)"></textarea></div>
+              <div class="form-group"><textarea class="form-control" id="cl-fix" placeholder="Bug fixes (one per line)"></textarea></div>
+              <button class="btn btn-primary btn-sm" type="submit">Publish Changelog</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 12px; font-size:17px;">Add Documentation / FAQ / Incident</h2>
+            <form id="cms-doc-form" style="margin-bottom:16px;">
+              <div class="grid-2">
+                <div class="form-group"><input class="form-control" id="doc-slug" placeholder="Slug (e.g. setup-guide)" required /></div>
+                <div class="form-group"><input class="form-control" id="doc-cat" placeholder="Category" required /></div>
+              </div>
+              <div class="form-group"><input class="form-control" id="doc-title" placeholder="Doc Title" required /></div>
+              <div class="form-group"><textarea class="form-control" id="doc-content" placeholder="Documentation content..." required></textarea></div>
+              <button class="btn btn-secondary btn-sm" type="submit">Save Doc</button>
+            </form>
+            <form id="cms-faq-form">
+              <div class="form-group"><input class="form-control" id="faq-q" placeholder="FAQ Question" required /></div>
+              <div class="form-group"><input class="form-control" id="faq-a" placeholder="FAQ Answer" required /></div>
+              <button class="btn btn-secondary btn-sm" type="submit">Add FAQ</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 12px; font-size:17px;">Published Items</h2>
+          <div id="cms-existing-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Tickets -->
+      <div id="tab-tickets" class="tab-panel" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h2 style="margin:0; font-size:18px;">Support Tickets</h2>
+            <select class="form-control" id="tk-status-filter" style="width:160px;">
+              <option value="">All Tickets</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          <div id="admin-tickets-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+        </div>
+      </div>
+
+      <!-- Audit Logs -->
+      <div id="tab-logs" class="tab-panel" style="display:none;">
+        <div class="card">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <input class="form-control" id="log-search" placeholder="Search actor, action, or details..." style="flex:1; min-width:200px;" />
+            <button class="btn btn-secondary" id="log-search-btn">Search Logs</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Target</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="admin-logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="tab-settings" class="tab-panel" style="display:none;">
+        <div class="card">
+          <h2 style="margin:0 0 14px; font-size:18px;">Platform &amp; Maintenance Settings</h2>
+          <form id="admin-settings-form">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="set-name">Site Name</label>
+                <input class="form-control" id="set-name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="set-discord">Discord Invite URL</label>
+                <input class="form-control" id="set-discord" placeholder="https://discord.gg/..." />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-tagline">Homepage Tagline</label>
+              <input class="form-control" id="set-tagline" />
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="set-key-hours">Default Self-Generated Key Hours</label>
+                <input class="form-control" id="set-key-hours" type="number" min="1" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="set-maint-msg">Maintenance Banner Message</label>
+                <input class="form-control" id="set-maint-msg" />
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+              <label><input type="checkbox" id="set-allow-reg" /> Allow new user registrations</label>
+              <label><input type="checkbox" id="set-allow-keygen" /> Allow self-service user key generation</label>
+              <label><input type="checkbox" id="set-script-enabled" /> Script Validation API &amp; Service Enabled</label>
+              <label><input type="checkbox" id="set-maint-mode" /> Enable Maintenance Mode</label>
+            </div>
+            <button class="btn btn-primary" type="submit">Save Settings</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

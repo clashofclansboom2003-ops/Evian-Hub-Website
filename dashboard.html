@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dashboard — EVIAN HUB</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand">
+        <span data-evian-logo></span>
+        <span>EVIAN HUB</span>
+      </a>
+      <div class="nav-actions">
+        <a href="/" class="btn btn-secondary btn-sm">Public Site</a>
+        <a href="/admin" id="admin-link" class="btn btn-secondary btn-sm" style="display:none;">Admin Centre</a>
+        <button class="btn btn-secondary btn-sm" id="logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-shell">
+    <aside class="sidebar" aria-label="Dashboard sections">
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="keys">My Keys</button>
+      <button class="tab-btn" data-tab="script">Script Access</button>
+      <button class="tab-btn" data-tab="support">Support</button>
+      <button class="tab-btn" data-tab="account">Account &amp; Security</button>
+    </aside>
+
+    <section style="min-width:0;">
+      <!-- Overview -->
+      <div id="tab-overview" class="tab-panel">
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h1 id="welcome-heading" style="margin:0; font-size:24px;">Welcome back</h1>
+              <p id="account-meta" style="margin:4px 0 0; color:var(--silver); font-size:14px;"></p>
+            </div>
+            <div id="verify-banner"></div>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="stat-label">Active Key</div>
+            <div id="ov-key-status" class="stat-value" style="font-size:20px;">None</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Key Expires</div>
+            <div id="ov-key-exp" class="stat-value" style="font-size:16px;">—</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Current Script</div>
+            <div id="ov-script-ver" class="stat-value" style="font-size:20px;">—</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Open Tickets</div>
+            <div id="ov-tickets" class="stat-value">0</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2 style="margin:0 0 12px; font-size:17px;">Latest Announcements</h2>
+            <div id="ov-announcements" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+          <div class="card">
+            <h2 style="margin:0 0 12px; font-size:17px;">Recent Key Activity</h2>
+            <div id="ov-activity" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Keys -->
+      <div id="tab-keys" class="tab-panel" style="display:none;">
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <h2 style="margin:0 0 8px; font-size:18px;">Generate Script Key</h2>
+            <p style="margin:0 0 14px; color:var(--silver); font-size:14px;">
+              Obtain an eligible Evian Hub key bound to your account.
+            </p>
+            <button class="btn btn-primary" id="gen-key-btn">Generate Key</button>
+            <div id="new-key-reveal" style="display:none; margin-top:14px; padding:12px; background:var(--bg-elevated); border:1px solid var(--border-strong); border-radius:8px;">
+              <div style="font-size:12px; color:var(--warn); margin-bottom:6px;">Copy now — full key is only shown once:</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <code class="mono" id="revealed-key-val" style="font-size:14px; color:var(--text);"></code>
+                <button class="btn btn-secondary btn-sm" id="copy-revealed-key">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 8px; font-size:18px;">Redeem a Key</h2>
+            <p style="margin:0 0 14px; color:var(--silver); font-size:14px;">
+              Have an unassigned key from an administrator? Bind it to your account.
+            </p>
+            <form id="redeem-form" style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input class="form-control mono" id="redeem-input" placeholder="EVIAN-XXXX-XXXX-XXXX-XXXX" required style="flex:1; min-width:200px;" />
+              <button class="btn btn-secondary" type="submit">Redeem</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 14px; font-size:18px;">Key History</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Activations</th>
+                  <th>Expires</th>
+                  <th>Created</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="keys-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Script Access -->
+      <div id="tab-script" class="tab-panel" style="display:none;">
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h2 style="margin:0; font-size:20px;">Latest Script Release</h2>
+            <span class="badge mono" id="script-ver-badge">No release</span>
+          </div>
+          <div id="script-current-body" style="color:var(--silver); font-size:14px;"></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 12px; font-size:18px;">Previous Releases</h2>
+          <div id="script-prev-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Support -->
+      <div id="tab-support" class="tab-panel" style="display:none;">
+        <div class="card" style="margin-bottom:18px;">
+          <h2 style="margin:0 0 14px; font-size:18px;">Submit Support Request / Bug Report</h2>
+          <form id="ticket-form">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="t-category">Category</label>
+                <select class="form-control" id="t-category">
+                  <option value="general">General Support</option>
+                  <option value="bug">Bug Report</option>
+                  <option value="key_issue">Key Issue</option>
+                  <option value="account">Account Issue</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="t-priority">Priority</label>
+                <select class="form-control" id="t-priority">
+                  <option value="normal">Normal</option>
+                  <option value="low">Low</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="t-subject">Subject</label>
+              <input class="form-control" id="t-subject" required minlength="4" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="t-desc">Description</label>
+              <textarea class="form-control" id="t-desc" required minlength="10"></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Submit Ticket</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 14px; font-size:18px;">My Tickets</h2>
+          <div id="my-tickets-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+        </div>
+      </div>
+
+      <!-- Account & Security -->
+      <div id="tab-account" class="tab-panel" style="display:none;">
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <h2 style="margin:0 0 14px; font-size:18px;">Account Details</h2>
+            <form id="account-form">
+              <div class="form-group">
+                <label class="form-label" for="acc-username">Username</label>
+                <input class="form-control" id="acc-username" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="acc-email">Email</label>
+                <input class="form-control" id="acc-email" type="email" required />
+              </div>
+              <div class="form-group" style="display:flex; flex-direction:column; gap:8px;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="checkbox" id="acc-notif" /> <span>Dashboard announcements &amp; updates</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="checkbox" id="acc-expiry" /> <span>Key expiration warnings</span>
+                </label>
+              </div>
+              <button class="btn btn-primary" type="submit">Save Changes</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 14px; font-size:18px;">Change Password</h2>
+            <form id="password-form">
+              <div class="form-group">
+                <label class="form-label" for="pw-current">Current Password</label>
+                <input class="form-control" id="pw-current" type="password" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pw-new">New Password (min 8 chars)</label>
+                <input class="form-control" id="pw-new" type="password" minlength="8" required />
+              </div>
+              <button class="btn btn-secondary" type="submit">Update Password</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 14px; font-size:18px;">Active Sessions</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Device</th>
+                  <th>Last Active</th>
+                  <th>Expires</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="sessions-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

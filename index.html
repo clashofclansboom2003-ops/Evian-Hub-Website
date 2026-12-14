@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EVIAN HUB — Script Platform &amp; Key Management</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div id="maintenance-banner" class="banner-maintenance" style="display:none;"></div>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#home" class="brand">
+        <span data-evian-logo></span>
+        <span>EVIAN HUB</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#changelog" class="nav-link">Changelog</a>
+        <a href="#docs" class="nav-link">Documentation</a>
+        <a href="#support" class="nav-link">Support</a>
+        <a href="#community" class="nav-link">Community</a>
+        <a href="#status" class="nav-link">Status</a>
+      </nav>
+
+      <div class="nav-actions desktop-only" id="desktop-auth-actions">
+        <button class="btn btn-secondary btn-sm" id="nav-login-btn">Log In</button>
+        <button class="btn btn-primary btn-sm" id="nav-register-btn">Register</button>
+      </div>
+
+      <button class="mobile-toggle" id="mobile-menu-btn" aria-label="Toggle menu">☰</button>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <a href="#home" class="nav-link">Home</a>
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#changelog" class="nav-link">Changelog</a>
+      <a href="#docs" class="nav-link">Documentation</a>
+      <a href="#support" class="nav-link">Support</a>
+      <a href="#community" class="nav-link">Community</a>
+      <a href="#status" class="nav-link">Status</a>
+      <div id="mobile-auth-actions" style="display:flex; gap:10px; margin-top:8px;"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="home" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="status-dot" id="hero-status-dot"></span>
+            <span id="hero-status-text">Checking live status...</span>
+          </div>
+          <h1>Precision platform for <span style="color:var(--silver-accent);">Evian Hub</span></h1>
+          <p id="hero-tagline">
+            Manage your Evian Hub account, generate and validate script keys, follow Lumber Tycoon 2 script releases, and reach support from any device.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="hero-cta-btn">Get Started</button>
+            <a href="#docs" class="btn btn-secondary">Read Documentation</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <span class="badge">Platform Snapshot</span>
+            <span class="mono" id="hero-version-badge" style="color:var(--silver-accent);">No release yet</span>
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div style="background:var(--bg-elevated); padding:14px; border-radius:8px; border:1px solid var(--border);">
+              <div class="stat-label">Current Script</div>
+              <div id="snap-version" style="font-weight:700; font-size:17px; margin-top:4px;">Pending</div>
+            </div>
+            <div style="background:var(--bg-elevated); padding:14px; border-radius:8px; border:1px solid var(--border);">
+              <div class="stat-label">Key Validation API</div>
+              <div id="snap-api" style="font-weight:700; font-size:17px; margin-top:4px;">Checking...</div>
+            </div>
+          </div>
+          <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border); font-size:13px; color:var(--silver);">
+            Built for desktop, iPad, and iPhone with encrypted sessions, rate-limited key validation, and direct support tracking.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Announcements -->
+    <section id="announcements" class="section" style="display:none;">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Latest Announcements</h2>
+            <p class="section-subtitle">Official notices from the Evian Hub team.</p>
+          </div>
+        </div>
+        <div id="announcements-list" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Capabilities &amp; Platform Features</h2>
+            <p class="section-subtitle">Confirmed platform modules and Lumber Tycoon 2 capabilities.</p>
+          </div>
+        </div>
+        <div id="features-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- Changelog -->
+    <section id="changelog" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Changelog</h2>
+            <p class="section-subtitle">Verified release history, improvements, and fixes.</p>
+          </div>
+        </div>
+        <div id="changelog-list" style="display:flex; flex-direction:column; gap:16px;"></div>
+      </div>
+    </section>
+
+    <!-- Documentation -->
+    <section id="docs" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Documentation</h2>
+            <p class="section-subtitle">Guides, setup instructions, and troubleshooting.</p>
+          </div>
+          <div style="min-width:260px; flex:0 1 320px;">
+            <input type="search" id="docs-search" class="form-control" placeholder="Search documentation..." aria-label="Search documentation" />
+          </div>
+        </div>
+        <div id="docs-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- Support & FAQ -->
+    <section id="support" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Support &amp; FAQ</h2>
+            <p class="section-subtitle">Answers to common questions and direct ticket support.</p>
+          </div>
+          <button class="btn btn-primary" id="open-support-btn">Open Support Ticket</button>
+        </div>
+        <div id="faq-list" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- Community -->
+    <section id="community" class="section">
+      <div class="container">
+        <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+          <div>
+            <h2 class="section-title" style="font-size:22px;">Community &amp; Updates</h2>
+            <p class="section-subtitle">Connect with other Lumber Tycoon 2 players, receive release alerts, and get help.</p>
+          </div>
+          <div id="community-actions" style="display:flex; gap:12px; flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Status -->
+    <section id="status" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Live Service Status</h2>
+            <p class="section-subtitle" id="status-checked-at">Verifying real-time subsystem health...</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="refresh-status-btn">Refresh Status</button>
+        </div>
+        <div id="status-grid" class="grid-4"></div>
+        <div id="incidents-list" style="margin-top:18px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+      <div>
+        <strong style="color:var(--silver-accent);">EVIAN HUB</strong> — Account, Key &amp; Release Platform.
+      </div>
+      <div style="display:flex; gap:18px; flex-wrap:wrap;">
+        <a href="#features">Features</a>
+        <a href="#changelog">Changelog</a>
+        <a href="#docs">Docs</a>
+        <a href="#support">Support</a>
+        <a href="#status">Status</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h3 id="auth-modal-title" style="margin:0; font-size:20px;">Sign In to Evian Hub</h3>
+        <button class="btn btn-secondary btn-sm" id="close-auth-modal" aria-label="Close">✕</button>
+      </div>
+
+      <div id="auth-tabs" style="display:flex; gap:8px; margin-bottom:18px;">
+        <button class="btn btn-secondary btn-sm" data-auth-tab="login">Log In</button>
+        <button class="btn btn-secondary btn-sm" data-auth-tab="register">Register</button>
+        <button class="btn btn-secondary btn-sm" data-auth-tab="forgot">Reset</button>
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-ident">Username or Email</label>
+          <input class="form-control" id="login-ident" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-pass">Password</label>
+          <input class="form-control" id="login-pass" type="password" required autocomplete="current-password" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Log In</button>
+      </form>
+
+      <form id="register-form" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="reg-user">Username (3-24 chars)</label>
+          <input class="form-control" id="reg-user" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address</label>
+          <input class="form-control" id="reg-email" type="email" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-pass">Password (min 8 chars)</label>
+          <input class="form-control" id="reg-pass" type="password" minlength="8" required autocomplete="new-password" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Create Account</button>
+      </form>
+
+      <form id="forgot-form" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="forgot-email">Account Email</label>
+          <input class="form-control" id="forgot-email" type="email" required />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Request Password Reset</button>
+        <div id="dev-token-box" style="margin-top:12px; font-size:13px; color:var(--silver); display:none;"></div>
+      </form>
+
+      <form id="reset-form" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="reset-token">Reset Token</label>
+          <input class="form-control mono" id="reset-token" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reset-new-pass">New Password (min 8 chars)</label>
+          <input class="form-control" id="reset-new-pass" type="password" minlength="8" required />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Set New Password</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/public.js"></script>
+</body>
+</html>
