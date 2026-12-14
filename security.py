@@ -8,8 +8,8 @@ from typing import Any, Deque, Dict, Optional
 
 from fastapi import Cookie, Depends, Header, HTTPException, Request, status
 
-from app.config import IS_PRODUCTION, SECRET_KEY, SESSION_TTL_SECONDS
-from app.database import db_session, utc_now_iso
+from config import IS_PRODUCTION, SECRET_KEY, SESSION_TTL_SECONDS
+from database import db_session, utc_now_iso
 
 SESSION_COOKIE_NAME = "evian_session"
 KEY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"

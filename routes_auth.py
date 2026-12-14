@@ -8,7 +8,7 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
-from app.config import (
+from config import (
     ADMIN_BOOTSTRAP_TOKEN,
     APP_BASE_URL,
     EMAIL_FROM,
@@ -17,8 +17,8 @@ from app.config import (
     RESET_TOKEN_TTL_SECONDS,
     VERIFY_TOKEN_TTL_SECONDS,
 )
-from app.database import db_session, utc_now_iso
-from app.security import (
+from database import db_session, utc_now_iso
+from security import (
     SESSION_COOKIE_NAME,
     cookie_params,
     create_session,

@@ -11,9 +11,9 @@ os.environ["EVIAN_ENV"] = "development"
 os.environ["EVIAN_ADMIN_BOOTSTRAP_TOKEN"] = "test-bootstrap-secret"
 
 from fastapi.testclient import TestClient  # noqa: E402
-from app.database import db_session, init_db  # noqa: E402
-from app.main import app  # noqa: E402
-from app.security import rate_limiter  # noqa: E402
+from database import db_session, init_db  # noqa: E402
+from main import app  # noqa: E402
+from security import rate_limiter  # noqa: E402
 
 
 class TestEvianHubPlatform(unittest.TestCase):
