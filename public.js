@@ -1,7 +1,29 @@
 document.addEventListener("DOMContentLoaded", async () => {
-  const { injectLogos, initMobileNav, loadMe, api, showToast, esc, formatDate } = window.EvianApp;
+  const { injectLogos, loadMe, api, showToast, esc, formatDate } = window.EvianApp;
   injectLogos();
-  initMobileNav();
+
+  // Interactive Preview Controls
+  document.querySelectorAll("[data-preview-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.previewTab;
+      document.querySelectorAll("[data-preview-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-preview-panel]").forEach((p) => {
+        p.style.display = p.dataset.previewPanel === target ? "block" : "none";
+      });
+    });
+  });
+
+  const hoursSlider = document.getElementById("prev-hours-slider");
+  const hoursVal = document.getElementById("prev-hours-val");
+  if (hoursSlider && hoursVal) {
+    hoursSlider.addEventListener("input", () => {
+      hoursVal.textContent = hoursSlider.value;
+    });
+  }
+
+  document.querySelectorAll("[data-prev-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => btn.classList.toggle("on"));
+  });
 
   const authModal = document.getElementById("auth-modal");
   const forms = {
@@ -38,29 +60,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderNavAuth(me) {
     const desktop = document.getElementById("desktop-auth-actions");
-    const mobile = document.getElementById("mobile-auth-actions");
+    const cta = document.getElementById("hero-cta-btn");
     if (me.authenticated) {
-      const adminBtn = me.user.role === "admin" ? `<a href="/admin" class="btn btn-secondary btn-sm">Admin</a>` : "";
-      const html = `${adminBtn}<a href="/dashboard" class="btn btn-primary btn-sm">Dashboard</a>`;
-      desktop.innerHTML = html;
-      mobile.innerHTML = html;
-      document.getElementById("hero-cta-btn").textContent = "Open Dashboard";
-      document.getElementById("hero-cta-btn").onclick = () => (window.location.href = "/dashboard");
+      const adminBtn = me.user.role === "admin" ? `<a href="/admin" class="nav-signin-link">Admin</a>` : "";
+      desktop.innerHTML = `${adminBtn}<a href="/dashboard" class="btn btn-secondary btn-sm">Dashboard</a>`;
+      cta.textContent = "Open Dashboard";
+      cta.onclick = () => (window.location.href = "/dashboard");
     } else {
       desktop.innerHTML = `
-        <button class="btn btn-secondary btn-sm" id="d-login">Log In</button>
-        <button class="btn btn-primary btn-sm" id="d-reg">Register</button>
-      `;
-      mobile.innerHTML = `
-        <button class="btn btn-secondary btn-sm" style="flex:1;" id="m-login">Log In</button>
-        <button class="btn btn-primary btn-sm" style="flex:1;" id="m-reg">Register</button>
+        <button class="nav-signin-link" id="d-login">Sign in</button>
+        <button class="btn btn-secondary btn-sm" id="d-reg">Create account</button>
       `;
       document.getElementById("d-login").onclick = () => openAuth("login");
       document.getElementById("d-reg").onclick = () => openAuth("register");
-      document.getElementById("m-login").onclick = () => openAuth("login");
-      document.getElementById("m-reg").onclick = () => openAuth("register");
-      document.getElementById("hero-cta-btn").textContent = "Get Started";
-      document.getElementById("hero-cta-btn").onclick = () => openAuth("register");
+      cta.textContent = "Get a key";
+      cta.onclick = () => openAuth("register");
     }
   }
 
@@ -72,19 +86,24 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (statusData.maintenance_mode) {
       dot.className = "status-dot warn";
-      heroText.textContent = "Maintenance Mode";
+      heroText.textContent = "Maintenance mode";
       const banner = document.getElementById("maintenance-banner");
       banner.textContent = statusData.maintenance_message || "Platform is in maintenance mode.";
       banner.style.display = "block";
     } else if (comp.website === "operational" && comp.key_validation_api === "operational") {
       dot.className = "status-dot";
-      heroText.textContent = "All Systems Operational";
+      heroText.textContent = "Lumber Tycoon 2 script hub";
     } else {
       dot.className = "status-dot warn";
-      heroText.textContent = "Partial Service Notice";
+      heroText.textContent = "Partial service notice";
     }
 
-    snapApi.textContent = (comp.key_validation_api || "unknown").toUpperCase();
+    if (snapApi) {
+      const apiState = (comp.key_validation_api || "unknown").toUpperCase();
+      snapApi.textContent = apiState;
+      snapApi.className = `badge ${apiState === "OPERATIONAL" ? "badge-ok" : "badge-warn"}`;
+    }
+
     document.getElementById("status-checked-at").textContent = `Last checked: ${formatDate(statusData.checked_at)} (DB ${statusData.db_latency_ms ?? "?"} ms)`;
 
     const labels = {
@@ -132,11 +151,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("hero-tagline").textContent = data.site.tagline;
     }
     if (data.current_release) {
-      document.getElementById("hero-version-badge").textContent = `v${data.current_release.version}`;
+      document.getElementById("hero-version-badge").textContent = `• v${data.current_release.version}`;
       document.getElementById("snap-version").textContent = `v${data.current_release.version}`;
     }
 
-    // Announcements
     if (data.announcements && data.announcements.length) {
       document.getElementById("announcements").style.display = "block";
       document.getElementById("announcements-list").innerHTML = data.announcements
@@ -155,8 +173,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         .join("");
     }
 
-    // Features
-    document.getElementById("features-grid").innerHTML = (data.features || [])
+    const features = data.features || [];
+    const fc = document.getElementById("features-count");
+    if (fc) fc.textContent = `${features.length} modules`;
+
+    document.getElementById("features-grid").innerHTML = features
       .map(
         (f) => `
         <div class="card">
@@ -171,7 +192,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       )
       .join("");
 
-    // Changelog
     const clEl = document.getElementById("changelog-list");
     if (data.changelogs && data.changelogs.length) {
       clEl.innerHTML = data.changelogs
@@ -198,13 +218,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         })
         .join("");
     } else {
-      clEl.innerHTML = `<div class="card" style="color:var(--silver);">No changelog entries published yet. Administrators can publish entries from the Admin Control Centre.</div>`;
+      clEl.innerHTML = `<div class="card" style="color:var(--silver);">No changelog entries published yet.</div>`;
     }
 
-    // Docs
     renderDocs(data.docs || []);
 
-    // FAQs
     document.getElementById("faq-list").innerHTML = (data.faqs || [])
       .map(
         (q) => `
@@ -216,7 +234,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       )
       .join("");
 
-    // Community
     const commEl = document.getElementById("community-actions");
     const discordUrl = data.site && data.site.discord_invite_url ? data.site.discord_invite_url : "";
     commEl.innerHTML = discordUrl
@@ -245,7 +262,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       .join("");
   }
 
-  // Search docs
   let searchTimer = null;
   document.getElementById("docs-search").addEventListener("input", (e) => {
     clearTimeout(searchTimer);
@@ -280,7 +296,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // Auth form handlers
   forms.login.addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
@@ -355,7 +370,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // Handle URL tokens (?verify_token= or ?reset_token=)
   const params = new URLSearchParams(window.location.search);
   if (params.get("verify_token")) {
     try {

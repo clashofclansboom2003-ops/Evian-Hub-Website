@@ -3,10 +3,17 @@ window.EvianApp = (() => {
   let currentUser = null;
 
   const LOGO_SVG = `
-    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="2" y="2" width="28" height="28" rx="7" fill="#1C1E21" stroke="#B6BDC8" stroke-width="1.5"/>
-      <path d="M9 10H23M9 16H19M9 22H23" stroke="#E5E9EF" stroke-width="2.2" stroke-linecap="round"/>
-      <circle cx="22.5" cy="16" r="1.7" fill="#B6BDC8"/>
+    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="evianMetal" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2D3138"/>
+          <stop offset="50%" stop-color="#1C1E21"/>
+          <stop offset="100%" stop-color="#121316"/>
+        </linearGradient>
+      </defs>
+      <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="url(#evianMetal)" stroke="#B6BDC8" stroke-opacity="0.45" stroke-width="1.2"/>
+      <path d="M11 11.5H25M11 18H21M11 24.5H25" stroke="#E5E9EF" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="24.5" cy="18" r="1.6" fill="#B6BDC8"/>
     </svg>
   `;
 
@@ -104,16 +111,7 @@ window.EvianApp = (() => {
   }
 
   function initMobileNav() {
-    const btn = document.getElementById("mobile-menu-btn");
-    const drawer = document.getElementById("mobile-drawer");
-    if (btn && drawer) {
-      btn.addEventListener("click", () => {
-        drawer.classList.toggle("open");
-      });
-      drawer.querySelectorAll("a, button").forEach((item) => {
-        item.addEventListener("click", () => drawer.classList.remove("open"));
-      });
-    }
+    // Two-row floating navbar handles mobile links cleanly without a separate drawer
   }
 
   return {

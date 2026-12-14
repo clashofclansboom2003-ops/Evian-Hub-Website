@@ -3,85 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>EVIAN HUB — Script Platform &amp; Key Management</title>
+  <title>EVIAN HUB — Lumber Tycoon 2 Script Platform</title>
   <link rel="stylesheet" href="/static/css/styles.css" />
 </head>
 <body>
   <div id="maintenance-banner" class="banner-maintenance" style="display:none;"></div>
 
-  <header class="navbar">
-    <div class="container navbar-inner">
-      <a href="#home" class="brand">
-        <span data-evian-logo></span>
-        <span>EVIAN HUB</span>
-      </a>
+  <div class="nav-wrap">
+    <header class="navbar">
+      <div class="navbar-top">
+        <a href="#home" class="brand">
+          <span data-evian-logo></span>
+          <span>EVIAN HUB</span>
+        </a>
 
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#home" class="nav-link">Home</a>
+        <nav class="nav-links-desktop" aria-label="Primary navigation">
+          <a href="#features" class="nav-link">Features</a>
+          <a href="#changelog" class="nav-link">Changelog</a>
+          <a href="#docs" class="nav-link">Docs</a>
+          <a href="#support" class="nav-link">FAQ</a>
+          <a href="#community" class="nav-link">Community</a>
+          <a href="#status" class="nav-link">Status</a>
+        </nav>
+
+        <div class="nav-actions" id="desktop-auth-actions">
+          <button class="nav-signin-link" id="nav-login-btn">Sign in</button>
+          <button class="btn btn-secondary btn-sm" id="nav-register-btn">Create account</button>
+        </div>
+      </div>
+
+      <nav class="nav-links-mobile-row" aria-label="Mobile navigation">
         <a href="#features" class="nav-link">Features</a>
         <a href="#changelog" class="nav-link">Changelog</a>
-        <a href="#docs" class="nav-link">Documentation</a>
-        <a href="#support" class="nav-link">Support</a>
+        <a href="#docs" class="nav-link">Docs</a>
+        <a href="#support" class="nav-link">FAQ</a>
         <a href="#community" class="nav-link">Community</a>
         <a href="#status" class="nav-link">Status</a>
       </nav>
-
-      <div class="nav-actions desktop-only" id="desktop-auth-actions">
-        <button class="btn btn-secondary btn-sm" id="nav-login-btn">Log In</button>
-        <button class="btn btn-primary btn-sm" id="nav-register-btn">Register</button>
-      </div>
-
-      <button class="mobile-toggle" id="mobile-menu-btn" aria-label="Toggle menu">☰</button>
-    </div>
-
-    <div class="mobile-drawer" id="mobile-drawer">
-      <a href="#home" class="nav-link">Home</a>
-      <a href="#features" class="nav-link">Features</a>
-      <a href="#changelog" class="nav-link">Changelog</a>
-      <a href="#docs" class="nav-link">Documentation</a>
-      <a href="#support" class="nav-link">Support</a>
-      <a href="#community" class="nav-link">Community</a>
-      <a href="#status" class="nav-link">Status</a>
-      <div id="mobile-auth-actions" style="display:flex; gap:10px; margin-top:8px;"></div>
-    </div>
-  </header>
+    </header>
+  </div>
 
   <main>
     <!-- Hero -->
     <section id="home" class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="hero-eyebrow">
-            <span class="status-dot" id="hero-status-dot"></span>
-            <span id="hero-status-text">Checking live status...</span>
-          </div>
-          <h1>Precision platform for <span style="color:var(--silver-accent);">Evian Hub</span></h1>
-          <p id="hero-tagline">
-            Manage your Evian Hub account, generate and validate script keys, follow Lumber Tycoon 2 script releases, and reach support from any device.
-          </p>
-          <div class="hero-actions">
-            <button class="btn btn-primary" id="hero-cta-btn">Get Started</button>
-            <a href="#docs" class="btn btn-secondary">Read Documentation</a>
-          </div>
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="status-dot" id="hero-status-dot"></span>
+          <span id="hero-status-text">Lumber Tycoon 2 script hub</span>
+          <span class="mono" id="hero-version-badge" style="color:var(--silver-accent);"></span>
         </div>
 
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-            <span class="badge">Platform Snapshot</span>
-            <span class="mono" id="hero-version-badge" style="color:var(--silver-accent);">No release yet</span>
+        <h1>Built for Lumber Tycoon 2.</h1>
+        <p class="hero-lead" id="hero-tagline">
+          Get your key once, copy your script access from the dashboard, and manage everything from your iPhone, iPad, or desktop.
+        </p>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="hero-cta-btn">Get a key</button>
+          <a href="#docs" class="btn btn-secondary">How it works</a>
+        </div>
+
+        <!-- Interactive UI Preview -->
+        <div class="ui-preview-frame" aria-label="Evian Hub interface preview">
+          <div class="ui-preview-header">
+            <div class="ui-preview-title">Evian Hub</div>
+            <div class="ui-preview-sub">Lumber Tycoon 2 • Platform Preview</div>
           </div>
-          <div class="grid-2" style="gap:12px;">
-            <div style="background:var(--bg-elevated); padding:14px; border-radius:8px; border:1px solid var(--border);">
-              <div class="stat-label">Current Script</div>
-              <div id="snap-version" style="font-weight:700; font-size:17px; margin-top:4px;">Pending</div>
+          <div class="ui-preview-body">
+            <div class="ui-preview-sidebar">
+              <button class="ui-side-item active" data-preview-tab="platform">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span>Key &amp; Access</span>
+              </button>
+              <button class="ui-side-item" data-preview-tab="security">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Security</span>
+              </button>
+              <button class="ui-side-item" data-preview-tab="releases">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <span>Releases</span>
+              </button>
             </div>
-            <div style="background:var(--bg-elevated); padding:14px; border-radius:8px; border:1px solid var(--border);">
-              <div class="stat-label">Key Validation API</div>
-              <div id="snap-api" style="font-weight:700; font-size:17px; margin-top:4px;">Checking...</div>
+
+            <div class="ui-preview-main">
+              <div data-preview-panel="platform">
+                <div style="font-weight:700; font-size:15px; margin-bottom:12px;">Key &amp; Session Controls</div>
+                <div class="ui-control-card">
+                  <div class="ui-control-row">
+                    <span style="font-weight:600;">Key Duration (Hours)</span>
+                    <span class="mono" id="prev-hours-val" style="color:var(--silver);">24</span>
+                  </div>
+                  <input type="range" min="6" max="72" value="24" class="ui-slider" id="prev-hours-slider" aria-label="Preview key duration" />
+                </div>
+                <div class="ui-control-card">
+                  <div class="ui-control-row">
+                    <span style="font-weight:600;">Account-Bound Key Lock</span>
+                    <button type="button" class="ui-toggle on" data-prev-toggle aria-label="Toggle account lock"></button>
+                  </div>
+                </div>
+                <div class="ui-control-card" style="margin-bottom:0;">
+                  <div class="ui-control-row">
+                    <span style="font-weight:600;">Live API Validation</span>
+                    <span id="snap-api" class="badge badge-ok">OPERATIONAL</span>
+                  </div>
+                </div>
+              </div>
+
+              <div data-preview-panel="security" style="display:none;">
+                <div style="font-weight:700; font-size:15px; margin-bottom:12px;">Account Protection</div>
+                <div class="ui-control-card">
+                  <div class="ui-control-row">
+                    <span style="font-weight:600;">Rate-Limited Key Checks</span>
+                    <button type="button" class="ui-toggle on" data-prev-toggle aria-label="Toggle rate limit"></button>
+                  </div>
+                </div>
+                <div class="ui-control-card" style="margin-bottom:0;">
+                  <div class="ui-control-row">
+                    <span style="font-weight:600;">No Invasive Device Fingerprinting</span>
+                    <span class="badge badge-ok">ENABLED</span>
+                  </div>
+                </div>
+              </div>
+
+              <div data-preview-panel="releases" style="display:none;">
+                <div style="font-weight:700; font-size:15px; margin-bottom:12px;">Release Channel</div>
+                <div class="ui-control-card">
+                  <div class="ui-control-row">
+                    <span style="font-weight:600;">Active Script Build</span>
+                    <span id="snap-version" class="mono" style="color:var(--silver-accent);">Pending</span>
+                  </div>
+                </div>
+                <div class="ui-control-card" style="margin-bottom:0;">
+                  <div class="ui-control-row">
+                    <span style="font-weight:600;">Preserve Previous Versions</span>
+                    <button type="button" class="ui-toggle on" data-prev-toggle aria-label="Toggle version history"></button>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-          <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border); font-size:13px; color:var(--silver);">
-            Built for desktop, iPad, and iPhone with encrypted sessions, rate-limited key validation, and direct support tracking.
           </div>
         </div>
       </div>
@@ -92,8 +151,8 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Latest Announcements</h2>
-            <p class="section-subtitle">Official notices from the Evian Hub team.</p>
+            <h2 class="section-title">Announcements</h2>
+            <p class="section-subtitle">Official updates from the Evian Hub team.</p>
           </div>
         </div>
         <div id="announcements-list" class="grid-2"></div>
@@ -105,7 +164,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Capabilities &amp; Platform Features</h2>
+            <h2 class="section-title">Capabilities <span class="section-count" id="features-count"></span></h2>
             <p class="section-subtitle">Confirmed platform modules and Lumber Tycoon 2 capabilities.</p>
           </div>
         </div>
@@ -119,10 +178,10 @@
         <div class="section-header">
           <div>
             <h2 class="section-title">Changelog</h2>
-            <p class="section-subtitle">Verified release history, improvements, and fixes.</p>
+            <p class="section-subtitle">Release history, improvements, and fixes.</p>
           </div>
         </div>
-        <div id="changelog-list" style="display:flex; flex-direction:column; gap:16px;"></div>
+        <div id="changelog-list" style="display:flex; flex-direction:column; gap:14px;"></div>
       </div>
     </section>
 
@@ -131,10 +190,10 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Documentation</h2>
-            <p class="section-subtitle">Guides, setup instructions, and troubleshooting.</p>
+            <h2 class="section-title">How it works</h2>
+            <p class="section-subtitle">Setup guides, key instructions, and troubleshooting.</p>
           </div>
-          <div style="min-width:260px; flex:0 1 320px;">
+          <div style="min-width:250px; flex:0 1 320px;">
             <input type="search" id="docs-search" class="form-control" placeholder="Search documentation..." aria-label="Search documentation" />
           </div>
         </div>
@@ -142,13 +201,13 @@
       </div>
     </section>
 
-    <!-- Support & FAQ -->
+    <!-- FAQ & Support -->
     <section id="support" class="section">
       <div class="container">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Support &amp; FAQ</h2>
-            <p class="section-subtitle">Answers to common questions and direct ticket support.</p>
+            <h2 class="section-title">FAQ &amp; Support</h2>
+            <p class="section-subtitle">Quick answers and direct ticket support.</p>
           </div>
           <button class="btn btn-primary" id="open-support-btn">Open Support Ticket</button>
         </div>
@@ -161,8 +220,8 @@
       <div class="container">
         <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
           <div>
-            <h2 class="section-title" style="font-size:22px;">Community &amp; Updates</h2>
-            <p class="section-subtitle">Connect with other Lumber Tycoon 2 players, receive release alerts, and get help.</p>
+            <h2 class="section-title" style="font-size:22px;">Join the Evian Hub Community</h2>
+            <p class="section-subtitle">Get release notifications, connect with Lumber Tycoon 2 players, and reach staff on Discord.</p>
           </div>
           <div id="community-actions" style="display:flex; gap:12px; flex-wrap:wrap;"></div>
         </div>
@@ -174,13 +233,13 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Live Service Status</h2>
-            <p class="section-subtitle" id="status-checked-at">Verifying real-time subsystem health...</p>
+            <h2 class="section-title">Service Status</h2>
+            <p class="section-subtitle" id="status-checked-at">Checking real-time subsystem health...</p>
           </div>
-          <button class="btn btn-secondary btn-sm" id="refresh-status-btn">Refresh Status</button>
+          <button class="btn btn-secondary btn-sm" id="refresh-status-btn">Refresh</button>
         </div>
         <div id="status-grid" class="grid-4"></div>
-        <div id="incidents-list" style="margin-top:18px;"></div>
+        <div id="incidents-list" style="margin-top:16px;"></div>
       </div>
     </section>
   </main>
@@ -188,13 +247,13 @@
   <footer class="footer">
     <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px;">
       <div>
-        <strong style="color:var(--silver-accent);">EVIAN HUB</strong> — Account, Key &amp; Release Platform.
+        <strong style="color:var(--silver-accent); letter-spacing:0.08em;">EVIAN HUB</strong> — Lumber Tycoon 2 Script Platform.
       </div>
       <div style="display:flex; gap:18px; flex-wrap:wrap;">
         <a href="#features">Features</a>
         <a href="#changelog">Changelog</a>
         <a href="#docs">Docs</a>
-        <a href="#support">Support</a>
+        <a href="#support">FAQ</a>
         <a href="#status">Status</a>
       </div>
     </div>
@@ -209,8 +268,8 @@
       </div>
 
       <div id="auth-tabs" style="display:flex; gap:8px; margin-bottom:18px;">
-        <button class="btn btn-secondary btn-sm" data-auth-tab="login">Log In</button>
-        <button class="btn btn-secondary btn-sm" data-auth-tab="register">Register</button>
+        <button class="btn btn-secondary btn-sm" data-auth-tab="login">Sign in</button>
+        <button class="btn btn-secondary btn-sm" data-auth-tab="register">Create account</button>
         <button class="btn btn-secondary btn-sm" data-auth-tab="forgot">Reset</button>
       </div>
 
@@ -223,7 +282,7 @@
           <label class="form-label" for="login-pass">Password</label>
           <input class="form-control" id="login-pass" type="password" required autocomplete="current-password" />
         </div>
-        <button class="btn btn-primary" style="width:100%;" type="submit">Log In</button>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Sign in</button>
       </form>
 
       <form id="register-form" style="display:none;">
@@ -239,7 +298,7 @@
           <label class="form-label" for="reg-pass">Password (min 8 chars)</label>
           <input class="form-control" id="reg-pass" type="password" minlength="8" required autocomplete="new-password" />
         </div>
-        <button class="btn btn-primary" style="width:100%;" type="submit">Create Account</button>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Create account</button>
       </form>
 
       <form id="forgot-form" style="display:none;">
